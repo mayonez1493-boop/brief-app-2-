@@ -1,0 +1,39 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: En son yüklenen zip dosyasını aç
+        run: |
+          LATEST=$(git log --name-only --pretty=format: --diff-filter=AM -- 'brief-app*.zip' | grep -m1 '\.zip$')
+          echo "Kullanılan zip: $LATEST"
+          unzip -q "$LATEST"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+          build-root-directory: brief-app
+
+      - name: APK derle
+        working-directory: brief-app
+        run: gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brief-apk
+          path: brief-app/app/build/outputs/apk/debug/app-debug.apk

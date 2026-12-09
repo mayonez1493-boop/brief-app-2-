@@ -1,3 +1,4 @@
+
 name: Build APK
 
 on:
@@ -47,5 +48,6 @@ jobs:
         run: |
           VC=$((GITHUB_RUN_NUMBER + 100))
           cp brief-app/app/build/outputs/apk/debug/app-debug.apk NowBrief.apk
-          gh release create "build-$VC" NowBrief.apk --title "Now Brief r$VC" --notes "Otomatik derleme" --latest
-
+          NOTES=brief-app/release_notes.txt
+          if [ ! -f "$NOTES" ]; then echo "Otomatik derleme" > "$NOTES"; fi
+          gh release create "build-$VC" NowBrief.apk --title "Now Brief r$VC" --notes-file "$NOTES" --latest

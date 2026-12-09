@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -37,3 +40,12 @@ jobs:
         with:
           name: brief-apk
           path: brief-app/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Uygulama içi güncelleme için sürüm yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VC=$((GITHUB_RUN_NUMBER + 100))
+          cp brief-app/app/build/outputs/apk/debug/app-debug.apk NowBrief.apk
+          gh release create "build-$VC" NowBrief.apk --title "Now Brief r$VC" --notes "Otomatik derleme" --latest
+

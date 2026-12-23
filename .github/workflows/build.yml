@@ -1,4 +1,3 @@
-
 name: Build APK
 
 on:
@@ -35,19 +34,16 @@ jobs:
 
       - name: APK derle
         working-directory: brief-app
-        run: gradle assembleDebug --no-daemon
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: brief-apk
-          path: brief-app/app/build/outputs/apk/debug/app-debug.apk
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
 
       - name: Uygulama içi güncelleme için sürüm yayınla
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VC=$((GITHUB_RUN_NUMBER + 100))
-          cp brief-app/app/build/outputs/apk/debug/app-debug.apk NowBrief.apk
+          cp brief-app/app/build/outputs/apk/release/app-release.apk NowBrief.apk
           NOTES=brief-app/release_notes.txt
           if [ ! -f "$NOTES" ]; then echo "Otomatik derleme" > "$NOTES"; fi
           gh release create "build-$VC" NowBrief.apk --title "Now Brief r$VC" --notes-file "$NOTES" --latest
